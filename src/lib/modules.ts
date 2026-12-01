@@ -179,9 +179,11 @@ export const MODULES: Record<number, SpaceModule> = {
     ],
     summary: (es) => {
       const total = num(ofKind(es, 'budget')[0]?.data.total)
+      const planned = sum(ofKind(es, 'line'), 'planned')
       const committed = sum(ofKind(es, 'line'), 'committed')
-      if (!total && !committed) return null
-      return total ? `${euros(committed)} engagés sur ${euros(total)}` : `${euros(committed)} engagés`
+      if (!total && !planned && !committed) return null
+      if (committed) return `${euros(committed)} engagés sur ${euros(total || planned)}`
+      return `${euros(planned)} prévus`
     },
   },
   3: {
