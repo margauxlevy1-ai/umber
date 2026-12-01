@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api } from '../lib/api'
 import { keep, peek } from '../lib/cache'
 import { shortDate } from '../lib/format'
@@ -33,6 +33,49 @@ function FileChip({ id, ctx }: { id: string; ctx: Ctx }) {
       <span className="ext">{(f.name.match(/\.([a-z0-9]{1,4})$/i)?.[1] ?? 'fich').toUpperCase()}</span>
       <span className="nm">{f.name}</span>
     </button>
+  )
+}
+
+// Champ texte qui passe à la ligne et grandit avec son contenu (au lieu de couper la phrase)
+function AutoText({ value, className, placeholder, label, onChange, onCommit }: {
+  value: string
+  className: string
+  placeholder?: string
+  label: string
+  onChange: (v: string) => void
+  onCommit: () => void
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const fit = () => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + 2}px`
+  }
+  useLayoutEffect(fit, [value])
+  useEffect(() => {
+    // la largeur de la colonne peut changer (fenêtre, autres cellules) : on réajuste la hauteur
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      className={className + ' autotext'}
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={onCommit}
+      onKeyDown={(e) => {
+        // Entrée valide, Maj + Entrée passe à la ligne
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur() }
+      }}
+      aria-label={label}
+    />
   )
 }
 
@@ -131,6 +174,12 @@ export function Edit({ field, value, ctx, onSave, block }: {
         </span>
       )
     default: {
+      if (field.type === 'text') {
+        return (
+          <AutoText value={String(local ?? '')} className={cls} placeholder={field.placeholder} label={field.label}
+            onChange={setLocal} onCommit={() => commit(local)} />
+        )
+      }
       const isNum = field.type === 'money' || field.type === 'number'
       const input = (
         <input
@@ -408,7 +457,7 @@ function Table({ c, list, ctx, onSave, onAdd, onOpen }: ListProps) {
                 {cols.map((f) => {
                   const auto = c.derive?.key === f.key && c.derive.value(e.data) !== null
                   return (
-                    <td key={f.key} data-label={f.label} className={(f.type === 'money' || f.type === 'number' ? 'r ' : '') + (f.wide ? 'w' : '')}>
+                    <td key={f.key} data-label={f.label} className={(f.type === 'money' || f.type === 'number' ? 'r ' : '') + (f.wide ? 'w' : f.type === 'text' ? 'txt' : '')}>
                       {auto ? (
                         <span className="auto" title={`Calculé : ${c.derive!.hint(e.data)}`}><Show field={f} value={c.derive!.value(e.data)} ctx={ctx} /></span>
                       ) : ctx.editable ? <Edit field={f} value={e.data[f.key]} ctx={ctx} onSave={(v) => onSave(e, { key: f.key, value: v })} />

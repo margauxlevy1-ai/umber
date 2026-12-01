@@ -641,3 +641,12 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 .stats.stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -4px; }
 @media (max-width: 520px) { .stats.stats3 { grid-template-columns: minmax(0, 1fr); } }
 .auto { display: inline-flex; align-items: center; gap: 4px; padding: 6px 7px; font-weight: 600; border-bottom: 1px dotted var(--line3); cursor: help; }
+
+/* Champs texte des tableaux : la phrase passe à la ligne et la case grandit */
+textarea.autotext { resize: none; overflow: hidden; line-height: 1.35; display: block; width: 100%; min-height: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.cell-in.autotext { padding: 6px 7px; }
+.grid td.txt { min-width: 180px; max-width: 320px; white-space: normal; }
+.grid td.t-title { white-space: normal; max-width: 300px; }
+.grid td { vertical-align: top; }
+.grid tr td { padding-top: 5px; padding-bottom: 5px; }
+@media (max-width: 640px) { .grid td.txt { grid-column: 1 / -1; min-width: 0; max-width: none; } .grid td.t-title { max-width: none; } }
