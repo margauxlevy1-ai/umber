@@ -276,7 +276,13 @@ function BudgetStats({ entries }: { entries: Entry[] }) {
   const committed = lines.reduce((a, e) => a + num(e.data.committed), 0)
   const paid = lines.reduce((a, e) => a + num(e.data.paid), 0)
   const pct = total ? Math.round((committed / total) * 100) : null
+  // Rentrées : factures au client + autres rentrées liées à l'événement
+  const ins = entries.filter((e) => e.kind === 'billing' || e.kind === 'income')
+  const incoming = ins.reduce((a, e) => a + num(e.data.amount), 0)
+  const cashed = ins.filter((e) => e.data.status === 'Reçue' || e.data.status === 'Encaissé').reduce((a, e) => a + num(e.data.amount), 0)
+  const margin = incoming - committed
   return (
+    <>
     <div className="stats">
       <div className="card stat acc-space"><div className="k">Budget du projet</div><div className="v">{total ? euros(total) : '–'}</div><div className="sub">HT</div></div>
       <div className="card stat acc-due"><div className="k">Engagé</div><div className="v" style={{ color: total && committed > total ? 'var(--late)' : undefined }}>{euros(committed)}</div>
@@ -285,6 +291,16 @@ function BudgetStats({ entries }: { entries: Entry[] }) {
       <div className="card stat acc-ok"><div className="k">Payé</div><div className="v">{euros(paid)}</div><div className="sub">{euros(committed - paid)} restent à payer</div></div>
       <div className="card stat acc-info"><div className="k">Reste à engager</div><div className="v">{total ? euros(total - committed) : '–'}</div><div className="sub">{total ? (committed > total ? 'Budget dépassé' : 'disponible') : 'Saisis le budget plus bas'}</div></div>
     </div>
+    {ins.length > 0 && (
+      <div className="stats stats3">
+        <div className="card stat acc-ok"><div className="k">Rentrées</div><div className="v">{euros(incoming)}</div><div className="sub">client et autres rentrées</div></div>
+        <div className="card stat acc-ok"><div className="k">Encaissé</div><div className="v">{euros(cashed)}</div>
+          {incoming > 0 && <div className="bar"><i style={{ width: `${Math.min(100, Math.round((cashed / incoming) * 100))}%`, background: '#3e7f5a' }} /></div>}
+          <div className="sub">{euros(incoming - cashed)} restent à encaisser</div></div>
+        <div className="card stat acc-ink"><div className="k">Marge</div><div className="v" style={{ color: margin < 0 ? 'var(--late)' : undefined }}>{euros(margin)}</div><div className="sub">rentrées moins dépenses engagées</div></div>
+      </div>
+    )}
+    </>
   )
 }
 

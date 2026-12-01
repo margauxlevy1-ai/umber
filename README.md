@@ -84,6 +84,7 @@ npm run dev
 
 1. **Le socle** (fait) : comptes, clients, projets, 8 espaces avec tâches, fichiers et discussions, boîte de réception, accès.
 2. **Les espaces détaillés** (fait) : déroulé du jour J et intervenants, budget (lignes, à payer, facturation client),
+   rentrées d'argent (sponsors, billetterie…) avec bilan rentrées, encaissé et marge,
    logistique (déplacements, navettes, matériel), lieu (fiche, zonage, contraintes, contacts, lieux étudiés),
    DA et goodies (propositions à valider, suivi des goodies), ressources (dossiers, liens), partenariats (pipeline),
    prestataires. La to-do d'Orga regroupe toutes les tâches du projet avec une colonne « Espace ».

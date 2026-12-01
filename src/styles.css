@@ -638,3 +638,5 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 .suite.archived.on { background: #4a443e; color: #fff; border-color: #4a443e; border-style: solid; }
 .suite.archived.on .num, .suite.archived.on .sub { color: #cfc6bc; }
 .plan.is-archived .room { filter: grayscale(.55); opacity: .85; }
+.stats.stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -4px; }
+@media (max-width: 520px) { .stats.stats3 { grid-template-columns: minmax(0, 1fr); } }

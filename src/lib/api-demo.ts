@@ -3,7 +3,7 @@ import { plainText } from './format'
 import { seed, type DemoDb } from './demo-data'
 import type { Api, Entry, FileRec, Notification, Profile } from './types'
 
-const KEY = 'umber-demo-v3'
+const KEY = 'umber-demo-v4'
 const WHO = 'umber-demo-user'
 const blobs = new Map<string, string>()
 

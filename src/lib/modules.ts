@@ -150,6 +150,22 @@ export const MODULES: Record<number, SpaceModule> = {
         ],
         totals: ['amount'],
       },
+      {
+        kind: 'income',
+        label: 'Rentrées d’argent',
+        hint: 'Sponsors, partenaires, billetterie, ventes sur place, subventions… Les factures au client restent juste au-dessus.',
+        titleLabel: 'Origine',
+        addLabel: 'Ajouter une rentrée',
+        filterKey: 'type',
+        fields: [
+          { key: 'type', label: 'Type', type: 'select', options: ['Sponsor', 'Partenariat', 'Billetterie', 'Ventes sur place', 'Subvention', 'Autre'] },
+          { key: 'amount', label: 'Montant', type: 'money' },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'status', label: 'Statut', type: 'select', ...st({ Prévu: 'mute', 'À encaisser': 'due', Encaissé: 'ok' }) },
+          { key: 'file', label: 'Justificatif', type: 'file' },
+        ],
+        totals: ['amount'],
+      },
     ],
     summary: (es) => {
       const total = num(ofKind(es, 'budget')[0]?.data.total)
