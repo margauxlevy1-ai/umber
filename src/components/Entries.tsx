@@ -205,7 +205,12 @@ export function ModuleView({ projectId, space }: { projectId: string; space: num
   }
 
   async function save(e: Entry, patch: { title?: string; key?: string; value?: unknown }) {
-    const next: Entry = { ...e, title: patch.title ?? e.title, data: patch.key ? { ...e.data, [patch.key]: patch.value } : e.data }
+    const data = patch.key ? { ...e.data, [patch.key]: patch.value } : e.data
+    // Champ calculé (ex. montant = nombre x prix unitaire)
+    const derive = mod?.collections.find((c) => c.kind === e.kind)?.derive
+    const derived = derive?.value(data)
+    if (derive && derived !== null && derived !== undefined) data[derive.key] = derived
+    const next: Entry = { ...e, title: patch.title ?? e.title, data }
     setEntries((list) => list?.map((x) => (x.id === e.id ? next : x)) ?? null)
     setOpen((o) => (o && o.e.id === e.id ? { ...o, e: next } : o))
     try {
@@ -387,12 +392,17 @@ function Table({ c, list, ctx, onSave, onAdd, onOpen }: ListProps) {
                     <Edit field={{ key: 'title', label: c.titleLabel, type: 'text' }} value={e.title} ctx={ctx} onSave={(v) => onSave(e, { title: String(v ?? '') })} />
                   ) : <b>{e.title}</b>}
                 </td>
-                {cols.map((f) => (
-                  <td key={f.key} data-label={f.label} className={(f.type === 'money' || f.type === 'number' ? 'r ' : '') + (f.wide ? 'w' : '')}>
-                    {ctx.editable ? <Edit field={f} value={e.data[f.key]} ctx={ctx} onSave={(v) => onSave(e, { key: f.key, value: v })} />
-                      : <Show field={f} value={e.data[f.key]} ctx={ctx} />}
-                  </td>
-                ))}
+                {cols.map((f) => {
+                  const auto = c.derive?.key === f.key && c.derive.value(e.data) !== null
+                  return (
+                    <td key={f.key} data-label={f.label} className={(f.type === 'money' || f.type === 'number' ? 'r ' : '') + (f.wide ? 'w' : '')}>
+                      {auto ? (
+                        <span className="auto" title={`Calculé : ${c.derive!.hint(e.data)}`}><Show field={f} value={c.derive!.value(e.data)} ctx={ctx} /></span>
+                      ) : ctx.editable ? <Edit field={f} value={e.data[f.key]} ctx={ctx} onSave={(v) => onSave(e, { key: f.key, value: v })} />
+                        : <Show field={f} value={e.data[f.key]} ctx={ctx} />}
+                    </td>
+                  )
+                })}
                 {c.computed && (
                   <td className="r" data-label={c.computed.label}>
                     {(() => { const v = c.computed!.value(e); return v === null ? '–' : c.computed!.money ? euros(v) : v })()}
@@ -568,7 +578,9 @@ function EntryDrawer({ entry, c, ctx, onClose, onSave, onDelete }: {
   const rows: ReactNode[] = c.fields.map((f) => (
     <div key={f.key} className="f">
       <span className="l">{f.label}</span>
-      {ctx.editable ? <Edit field={f} value={entry.data[f.key]} ctx={ctx} onSave={(v) => onSave({ key: f.key, value: v })} block />
+      {c.derive?.key === f.key && c.derive.value(entry.data) !== null ? (
+        <span style={{ fontSize: 15 }}><Show field={f} value={c.derive.value(entry.data)} ctx={ctx} /> <span className="sub">({c.derive.hint(entry.data)})</span></span>
+      ) : ctx.editable ? <Edit field={f} value={entry.data[f.key]} ctx={ctx} onSave={(v) => onSave({ key: f.key, value: v })} block />
         : <span style={{ whiteSpace: 'pre-wrap' }}><Show field={f} value={entry.data[f.key]} ctx={ctx} /></span>}
     </div>
   ))

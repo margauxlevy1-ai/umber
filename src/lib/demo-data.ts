@@ -165,7 +165,8 @@ export function seed(): DemoDb {
   e(2, 'billing', 'Acompte 30 %', { amount: 7500, date: addDays(-20), status: 'Reçue' })
   e(2, 'billing', 'Solde 70 %', { amount: 17500, date: addDays(37), status: 'À émettre' })
   e(2, 'income', 'Beauté Nomade', { type: 'Sponsor', amount: 2500, date: addDays(10), status: 'À encaisser' })
-  e(2, 'income', 'Vente des coffrets sur place', { type: 'Ventes sur place', amount: 600, date: addDays(35), status: 'Prévu' })
+  e(2, 'income', 'Vente des coffrets sur place', { type: 'Ventes sur place', qty: 20, unit: 30, amount: 600, date: addDays(35), status: 'Prévu' })
+  e(2, 'income', 'Billets VIP', { type: 'Billetterie', qty: 40, unit: 45, amount: 1800, date: addDays(30), status: 'À encaisser' })
 
   // 03 Logistique
   for (const who of ['Margaux', 'Sarah', 'Tom']) e(3, 'trip', 'Paris > Lyon', { who, date: addDays(35), time: '8 h 04', mode: 'Train', status: 'Réservé', cost: 78 })

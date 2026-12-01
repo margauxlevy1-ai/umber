@@ -640,3 +640,4 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 .plan.is-archived .room { filter: grayscale(.55); opacity: .85; }
 .stats.stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -4px; }
 @media (max-width: 520px) { .stats.stats3 { grid-template-columns: minmax(0, 1fr); } }
+.auto { display: inline-flex; align-items: center; gap: 4px; padding: 6px 7px; font-weight: 600; border-bottom: 1px dotted var(--line3); cursor: help; }

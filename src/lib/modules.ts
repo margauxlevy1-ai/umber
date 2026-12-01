@@ -32,6 +32,9 @@ export interface Collection {
   filterKey?: string
   // Colonne calculée affichée en fin de tableau
   computed?: { label: string; value: (e: Entry) => number | null; money?: boolean }
+  // Champ calculé à partir des autres et enregistré (ex. montant = nombre x prix unitaire).
+  // Quand value renvoie null, le champ reste à saisir à la main.
+  derive?: { key: string; value: (data: Record<string, unknown>) => number | null; hint: (data: Record<string, unknown>) => string }
   // Ligne de total sous le tableau
   totals?: string[]
 }
@@ -159,12 +162,19 @@ export const MODULES: Record<number, SpaceModule> = {
         filterKey: 'type',
         fields: [
           { key: 'type', label: 'Type', type: 'select', options: ['Sponsor', 'Partenariat', 'Billetterie', 'Ventes sur place', 'Subvention', 'Autre'] },
+          { key: 'qty', label: 'Nombre', type: 'number', placeholder: '–' },
+          { key: 'unit', label: 'Prix unitaire', type: 'money' },
           { key: 'amount', label: 'Montant', type: 'money' },
           { key: 'date', label: 'Date', type: 'date' },
           { key: 'status', label: 'Statut', type: 'select', ...st({ Prévu: 'mute', 'À encaisser': 'due', Encaissé: 'ok' }) },
           { key: 'file', label: 'Justificatif', type: 'file' },
         ],
         totals: ['amount'],
+        derive: {
+          key: 'amount',
+          value: (d) => (num(d.qty) > 0 && num(d.unit) > 0 ? Math.round(num(d.qty) * num(d.unit) * 100) / 100 : null),
+          hint: (d) => `${num(d.qty)} × ${euros(num(d.unit))}`,
+        },
       },
     ],
     summary: (es) => {
